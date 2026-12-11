@@ -4,7 +4,8 @@ from typing import TYPE_CHECKING, Union
 import airflow_client.client
 import croniter
 import requests
-from airflow.sdk import Connection, Variable, chain
+from airflow.models.connection import Connection
+from airflow.sdk import Variable, chain
 from airflow.sdk.exceptions import AirflowFailException
 from airflow.sdk.types import DagRunProtocol
 from airflow_client.client.rest import ApiException
@@ -153,7 +154,7 @@ def get_snowflake_params_from_conn(snowflake_conn_id: str) -> tuple[str, str]:
     )
 
     try:
-        snowflake_conn = Connection.get(snowflake_conn_id)
+        snowflake_conn = Connection.get_connection_from_secrets(snowflake_conn_id)
 
         database = snowflake_conn.extra_dejson["extra__snowflake__database"]
         schema = snowflake_conn.schema
