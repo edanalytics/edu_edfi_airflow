@@ -74,7 +74,7 @@ class EdFiResourceDAG:
         pool: str,
         tmp_dir: str,
         multiyear: bool = False,
-        schedule_interval_full_refresh: str | None = None,
+        schedule_full_refresh: str | None = None,  # New name to align with Airflow 3
         use_change_version: bool = True,
         get_key_changes: bool = False,
         get_deletes_cv_with_deltas: bool = True,
@@ -113,7 +113,7 @@ class EdFiResourceDAG:
         self.tmp_dir = tmp_dir
         self.multiyear = multiyear
         self.schedule_interval_full_refresh = (
-            schedule_interval_full_refresh  # Force full-refresh on a scheduled cadence
+            schedule_full_refresh or kwargs.get('schedule_interval_full_refresh')  # Force full-refresh on a scheduled cadence
         )
 
         self.change_version_table = change_version_table
