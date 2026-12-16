@@ -2,7 +2,7 @@ import abc
 import logging
 import os
 
-from airflow.sdk import Connection
+from airflow.models.connection import Connection
 from airflow.sdk.bases.hook import BaseHook
 
 
@@ -84,22 +84,22 @@ class DatabaseInterface(abc.ABC):
         """
         Extract database and schema parameters from an Airflow connection.
         """
-        try:
-            conn = Connection.get(self.database_conn_id)
-            database = conn.extra_dejson[f"extra__{conn.conn_type}__database"]
-            schema = conn.schema
+        conn = Connection.get_connection_from_secrets(self.database_conn_id)
+        conn = conn.to_dict()
 
-            if database is None or schema is None:
-                raise ValueError(
-                    f"Unable to parse database connection: `extra__{conn.conn_type}__database` and `schema` must be defined within `{self.database_conn_id}`."
-                )
+        schema = conn.get("schema")
 
-            return database, schema
+        extras = conn["extra"]
+        database = extras.get("database") or extras.get(
+            f"extra__{conn.conn_type}__database"
+        )
 
-        except KeyError:
+        if database is None or schema is None:
             raise ValueError(
-                f"Unable to parse database connection: `{self.database_conn_id}` must be defined within Airflow."
+                f"Unable to parse database connection: `database and `schema` must be defined within `{self.database_conn_id}`."
             )
+
+        return database, schema
 
 
 class SnowflakeDatabaseInterface(DatabaseInterface):
