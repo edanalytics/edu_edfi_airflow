@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2022 Education Analytics
+# SPDX-License-Identifier: MPL-2.0
+
 import copy
 import os
 from functools import partial
@@ -281,7 +284,7 @@ class EdFiResourceDAG:
 
         # Set parent directory and create subfolders for each task group.
         parent_directory = os.path.join(
-            self.tenant_code, str(self.api_year), "{{ ds_nodash }}", "{{ ts_nodash }}"
+            self.tenant_code, str(self.api_year), "{{ dag_run.start_date | ds_nodash }}", "{{ dag_run.start_date | ts_nodash }}"
         )
 
         # Resources

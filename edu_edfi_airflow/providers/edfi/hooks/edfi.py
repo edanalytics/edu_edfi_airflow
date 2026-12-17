@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2022 Education Analytics
+# SPDX-License-Identifier: MPL-2.0
 
 from airflow.sdk.bases.hook import BaseHook
 from edfi_api_client import EdFiClient

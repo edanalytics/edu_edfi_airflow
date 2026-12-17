@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2022 Education Analytics
+# SPDX-License-Identifier: MPL-2.0
+
 import logging
 
 from airflow.sdk.exceptions import AirflowSkipException
@@ -39,7 +42,7 @@ def get_total_counts(
                 max_change_version=max_change_version,
             )
 
-            if not (total_record_count := resource.total_count()):
+            if not (total_record_count := resource.get_total_count()):
                 continue
             successful_endpoints.append((endpoint, total_record_count))
 
@@ -124,12 +127,9 @@ def insert_total_counts(
 
     for endpoint in endpoint_counts:
         row = [
-            tenant_code,
-            api_year,
-            endpoint[0],
-            kwargs["ds"],
-            kwargs["ts"],
-            endpoint[1],
+            tenant_code, api_year, endpoint[0],
+            kwargs["dag_run"].start_date.date().isoformat(), kwargs['dag_run'].start_date.isoformat(),
+            endpoint[1]
         ]
         rows_to_insert.append(row)
 

@@ -1,3 +1,19 @@
+# edu_edfi_airflow v0.7.3
+## Under the hood
+- Update License to MPL 2.0
+
+# edu_edfi_airflow v0.7.2
+## Fixes
+- Explicitly pass hard-coded `max_wait` value to `EdFiResource` call.
+- Upload Ed-Fi JSONL with `put_file` so large resources such as `studentAssessments` are not loaded fully into memory during the S3 copy
+- Replace all calls to `EdFiClient.total_count()` with `get_total_count()` to avoid deprecation warnings.
+
+
+# edu_edfi_airflow v0.7.1
+## Fixes
+- Update RunwayHook to use AirflowTokenCache in runway_python_client (to support token caching in DAGs)
+- Replace `logical_date` with `dag_run.start_date` for more meaningful pull dates & timstamps in `EdFiResourceDAG`
+
 # edu_edfi_airflow v0.7.0
 ## New features
 - Add `is_sideloaded` column to all operators that interface with the `raw.edfi3` tables in Snowflake.

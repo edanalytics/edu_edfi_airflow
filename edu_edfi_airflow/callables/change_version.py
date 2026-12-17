@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2022 Education Analytics
+# SPDX-License-Identifier: MPL-2.0
+
 import logging
 
 from airflow.sdk.exceptions import AirflowSkipException
@@ -216,7 +219,7 @@ def get_previous_change_versions_with_deltas(
                 max_change_version=max_change_version,
             )
 
-            if not (delta_record_count := resource.total_count()):
+            if not (delta_record_count := resource.get_total_count()):
                 continue
 
             logging.info(
@@ -309,13 +312,9 @@ def update_change_versions(
     for row_set in row_sets:
         for endpoint in endpoints:
             row = [
-                tenant_code,
-                api_year,
-                endpoint,
-                context["ds"],
-                context["ts"],
-                edfi_change_version,
-                True,
+                tenant_code, api_year, endpoint,
+                context["dag_run"].start_date.date().isoformat(), context['dag_run'].start_date.isoformat(),
+                edfi_change_version, True,
                 row_set["get_deletes"],
             ]
 
