@@ -29,7 +29,7 @@ class EdFiResourceDAG:
     If full_refresh is triggered in DAG configs, reset change versions for the resources being processed in the database.
 
     DAG Structure:
-        (Ed-Fi3 Change Version Window) >> [Ed-Fi Resources/Descriptors (Deletes/KeyChanges)] >> (increment_dbt_variable) >> dag_state_sentinel
+        (Ed-Fi3 Change Version Window) >> [Ed-Fi Resources/Descriptors (Deletes/KeyChanges)] >> (increment_dbt_variable)
 
     "Ed-Fi3 Change Version Window" TaskGroup:
         get_latest_edfi_change_version >> reset_previous_change_versions_in_database
@@ -355,28 +355,19 @@ class EdFiResourceDAG:
                     "var": self.dbt_incrementer_var,
                     "value": lambda x: int(x) + 1,
                 },
-                trigger_rule="one_success",
+                trigger_rule="all_done",
                 dag=self.dag,
             )
         else:
             dbt_var_increment_operator = None
 
-        # Create a dummy sentinel to display the success of the endpoint taskgroups.
-        dag_state_sentinel = PythonOperator(
-            task_id="dag_state_sentinel",
-            python_callable=airflow_util.fail_if_any_task_failed,
-            trigger_rule="all_done",
-            dag=self.dag,
-        )
-
-        # Chain tasks and taskgroups into the DAG; chain sentinel after all task groups.
+        # Chain tasks and taskgroups into the DAG
         airflow_util.chain_tasks(
             cv_task_group,
             total_counts_taskgroup,
             edfi_task_groups,
             dbt_var_increment_operator,
         )
-        airflow_util.chain_tasks(edfi_task_groups, dag_state_sentinel)
 
     ### Internal methods that should not be called directly.
     def build_change_version_task_group(self) -> TaskGroup:
